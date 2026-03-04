@@ -84,6 +84,15 @@ linkvault/
 │   └── utils/
 │       ├── constants.ts              # App constants, default values
 │       └── helpers.ts                # Date formatting, slug generation, etc.
+├── extension/
+│   ├── package.json
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   └── src/
+│       ├── popup.ts                  # Extension popup logic + Supabase client
+│       └── popup.css                 # Popup styles
 └── supabase/
     └── functions/
         └── fetch-metadata/

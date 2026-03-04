@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkVault</title>
+    <link rel="stylesheet" href="src/popup.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Auth view -->
+        <div id="auth-view" class="view hidden">
+            <h1>LinkVault</h1>
+            <form id="auth-form">
+                <input type="email" id="auth-email" placeholder="Email" required>
+                <input type="password" id="auth-password" placeholder="Password" required>
+                <button type="submit" id="auth-submit">Sign In</button>
+                <p id="auth-error" class="error hidden"></p>
+            </form>
+        </div>
+
+        <!-- Save view -->
+        <div id="save-view" class="view hidden">
+            <div class="header">
+                <h1>LinkVault</h1>
+                <button id="sign-out" class="text-btn">Sign out</button>
+            </div>
+            <form id="save-form">
+                <input type="url" id="link-url" placeholder="URL" required>
+                <input type="text" id="link-title" placeholder="Title">
+                <select id="link-collection">
+                    <option value="">No collection</option>
+                </select>
+                <button type="submit" id="save-submit">Save Link</button>
+                <p id="save-error" class="error hidden"></p>
+                <p id="save-success" class="success hidden">Saved!</p>
+            </form>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading-view" class="view">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+    <script type="module" src="src/popup.ts"></script>
+</body>
+</html>

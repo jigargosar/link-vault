@@ -1,0 +1,10 @@
+{
+    "manifest_version": 3,
+    "name": "LinkVault",
+    "description": "Save bookmarks to LinkVault",
+    "version": "0.0.1",
+    "permissions": ["activeTab"],
+    "action": {
+        "default_popup": "popup.html"
+    }
+}

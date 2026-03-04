@@ -216,6 +216,34 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 - Returns JSON response with CORS headers
 - Handles errors gracefully (returns partial data if some fields fail)
 
+# Chrome Extension
+
+**Location:** `extension/`
+
+Separate Vite project that builds to `extension/dist/` for Chrome "Load unpacked". Manifest V3, popup-only (no background script/service worker).
+
+## Flow
+1. Click extension icon → popup opens
+2. If not signed in → show email/password form
+3. If signed in → auto-fill current tab URL + title, show collection dropdown, save button
+4. Save → insert into `linkvault.links` via Supabase JS client
+5. Success → popup closes after 800ms
+
+## Auth
+- Uses its own Supabase client with default session handling
+- Currently requires separate sign-in from the web app (different origins = separate sessions)
+- Shared session via content script injection or cookie sharing planned to eliminate double login
+
+## Build
+```bash
+cd extension
+pnpm install
+pnpm build        # one-time build to dist/
+pnpm dev          # watch mode
+```
+
+Load `extension/dist/` in `chrome://extensions` (Developer mode).
+
 # Design System Notes
 
 ## Color Palette (Tailwind v4)
