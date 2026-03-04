@@ -94,10 +94,20 @@ linkvault/
 
 ```bash
 pnpm install                                              # Install deps
-pnpm add @supabase/supabase-js react-router-dom recharts  # Core deps
 pnpm dev                                                  # Dev server
 pnpm build                                                # Production build
+pnpm exec supabase start                                  # Start local Supabase (requires Docker)
+pnpm exec supabase db reset                               # Reset DB and re-run migrations
+pnpm exec supabase stop                                   # Stop local Supabase
 ```
+
+# Database
+
+- Schema: `linkvault` (not `public`) — isolates from other projects on same Supabase instance
+- Migration: `supabase/migrations/20260304150302_init.sql`
+- Local Supabase uses port 54322 (conflicts with other projects — stop them first)
+- After `db reset`, test accounts are wiped — re-signup needed
+- Studio: http://127.0.0.1:54323
 
 # Conventions
 
