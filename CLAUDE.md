@@ -1,16 +1,18 @@
-# CLAUDE.md — LinkVault Project Instructions
+CLAUDE.md — LinkVault Project Instructions
 
-## Project Overview
+# Project Overview
+
 LinkVault is a smart bookmark manager web app. Users save URLs, metadata is auto-fetched, links are organized into collections with tags, and collections can be shared publicly.
 
-## Tech Stack
-- **Frontend:** React 18 + Vite + Tailwind CSS v4 + React Router v6
+# Tech Stack
+
+- **Frontend:** React 18 + TypeScript + Vite + Tailwind CSS v4 + React Router v6
 - **Backend:** Supabase (Postgres, Auth, Edge Functions, RLS)
 - **Charts:** Recharts
 - **Deployment:** Vercel (static SPA)
-- **Language:** TypeScript
 
-## Project Structure
+# Project Structure
+
 ```
 linkvault/
 ├── CLAUDE.md
@@ -84,7 +86,8 @@ linkvault/
             └── index.ts              # Deno edge function for URL metadata
 ```
 
-## Key Commands
+# Key Commands
+
 ```bash
 pnpm install                                              # Install deps
 pnpm add @supabase/supabase-js react-router-dom recharts  # Core deps
@@ -92,7 +95,8 @@ pnpm dev                                                  # Dev server
 pnpm build                                                # Production build
 ```
 
-## Conventions
+# Conventions
+
 - Functional components only, no classes
 - Custom hooks for all Supabase interactions (no direct queries in components)
 - All Supabase tables use Row Level Security — no exceptions
@@ -102,50 +106,3 @@ pnpm build                                                # Production build
 - Error boundaries on route level
 - Toast notifications for all user actions (save, delete, error)
 - Skeleton loaders for all async data
-
-## Auth Flow
-1. User lands on `/` → redirect to `/auth` if not logged in
-2. `/auth` shows login/signup form + Google OAuth button
-3. On success → redirect to `/dashboard`
-4. AuthContext wraps the app, exposes `user`, `signIn`, `signUp`, `signOut`
-5. ProtectedRoute component wraps all authenticated routes
-
-## Link Saving Flow
-1. User clicks "Add Link" → modal opens
-2. User pastes URL → calls Supabase Edge Function `fetch-metadata`
-3. Edge function fetches the URL, extracts: title, description, og:image, favicon
-4. Edge function also suggests 1-3 tags based on URL content/domain
-5. User confirms/edits metadata and tags, selects collection
-6. Link saved to `links` table, tags to `link_tags` junction
-
-## Public Collection Sharing Flow
-1. User toggles collection to "public" → generates a unique slug
-2. Public URL: `/share/:slug`
-3. `PublicCollection.jsx` renders without auth — queries with a special RLS policy
-4. Read-only masonry grid of links in that collection
-5. Clean minimal layout, no sidebar, includes collection name + description
-
-## Search Implementation
-- Use Supabase full-text search on `links.title`, `links.description`
-- Also filter by tag name and collection
-- Debounced search input (300ms)
-- Results update in real-time as user types
-
-## Dark/Light Mode
-- ThemeContext stores preference in localStorage
-- Toggle in header
-- Tailwind dark mode via class strategy
-- Respect system preference on first visit
-
-## Error Handling
-- All Supabase calls wrapped in try/catch
-- Toast for user-facing errors
-- Console.error for debugging
-- Empty states for no links, no collections, no search results
-
-## Performance Considerations
-- Lazy load pages with React.lazy + Suspense
-- Optimistic UI updates for link saving/deleting
-- Debounced search
-- Skeleton loaders instead of spinners
-- Image lazy loading on LinkCard OG images

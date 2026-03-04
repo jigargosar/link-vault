@@ -1,3 +1,4 @@
+// @ts-nocheck
 // supabase/functions/fetch-metadata/index.ts
 // LinkVault — Edge Function for URL Metadata Extraction
 //

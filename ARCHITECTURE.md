@@ -1,6 +1,6 @@
-# LinkVault — Architecture & Setup Guide
+LinkVault — Architecture & Setup Guide
 
-## Architecture Overview
+# Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -36,12 +36,12 @@
 └─────────────────────────────────────────────────┘
 ```
 
-## Data Flow Diagrams
+# Data Flow Diagrams
 
-### Saving a Link
+## Saving a Link
 ```
 User pastes URL
-  → AddLinkModal.jsx calls useLinks.saveLink(url)
+  → AddLinkModal.tsx calls useLinks.saveLink(url)
     → Calls Supabase Edge Function "fetch-metadata" with { url }
       → Edge Function fetches the URL
       → Parses HTML for: <title>, <meta og:image>, <meta description>, <link rel="icon">
@@ -54,7 +54,7 @@ User pastes URL
     → Optimistic UI update → toast "Link saved!"
 ```
 
-### Search
+## Search
 ```
 User types in SearchBar
   → 300ms debounce
@@ -64,19 +64,49 @@ User types in SearchBar
     → Updates link list in real-time
 ```
 
-### Public Collection
+## Public Collection
 ```
 Visitor hits /share/:slug
-  → PublicCollection.jsx loads (no auth required)
+  → PublicCollection.tsx loads (no auth required)
     → Queries collections table WHERE slug = :slug AND is_public = true
     → RLS policy allows SELECT on public collections + their links
     → Renders read-only masonry grid
     → Minimal layout: no sidebar, just collection name + links
 ```
 
-## Setup Instructions
+# Auth Flow
 
-### Prerequisites
+1. User lands on `/` → redirect to `/auth` if not logged in
+2. `/auth` shows login/signup form + Google OAuth button
+3. On success → redirect to `/dashboard`
+4. AuthContext wraps the app, exposes `user`, `signIn`, `signUp`, `signOut`
+5. ProtectedRoute component wraps all authenticated routes
+
+# Dark/Light Mode
+
+- ThemeContext stores preference in localStorage
+- Toggle in header
+- Tailwind dark mode via class strategy
+- Respect system preference on first visit
+
+# Error Handling
+
+- All Supabase calls wrapped in try/catch
+- Toast for user-facing errors
+- Console.error for debugging
+- Empty states for no links, no collections, no search results
+
+# Performance
+
+- Lazy load pages with React.lazy + Suspense
+- Optimistic UI updates for link saving/deleting
+- Debounced search
+- Skeleton loaders instead of spinners
+- Image lazy loading on LinkCard OG images
+
+# Setup Instructions
+
+## Prerequisites
 - Node.js 18+
 - pnpm
 - Supabase account (free tier)
@@ -84,20 +114,20 @@ Visitor hits /share/:slug
 - Vercel account (for deployment)
 - Supabase CLI (for edge functions)
 
-### Step 1: Create Supabase Project
+## Step 1: Create Supabase Project
 1. Go to https://supabase.com → "Start your project"
 2. Create new organization → Create new project
 3. Choose a name, database password, region (pick closest to you)
 4. Wait for project to spin up (~2 minutes)
 5. Note your **Project URL** and **anon/public key** from Settings → API
 
-### Step 2: Run Database Schema
+## Step 2: Run Database Schema
 1. Go to SQL Editor in Supabase Dashboard
 2. Click "New Query"
 3. Paste the entire contents of `schema.sql`
 4. Click "Run" — all tables, indexes, RLS policies, and functions will be created
 
-### Step 3: Set Up Google OAuth (Optional)
+## Step 3: Set Up Google OAuth (Optional)
 1. Go to https://console.cloud.google.com
 2. Create a new project or select existing
 3. Go to APIs & Services → Credentials
@@ -107,7 +137,7 @@ Visitor hits /share/:slug
 7. In Supabase Dashboard → Authentication → Providers → Google
 8. Enable Google, paste Client ID and Client Secret
 
-### Step 4: Deploy Edge Function
+## Step 4: Deploy Edge Function
 ```bash
 # Install Supabase CLI
 npm install -g supabase
@@ -122,7 +152,7 @@ supabase link --project-ref <your-project-ref>
 supabase functions deploy fetch-metadata
 ```
 
-### Step 5: Set Up Local Development
+## Step 5: Set Up Local Development
 ```bash
 # Clone the repo
 git clone <your-repo-url>
@@ -139,7 +169,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-### Step 6: Deploy to Vercel
+## Step 6: Deploy to Vercel
 1. Push code to GitHub
 2. Go to https://vercel.com → "Add New Project"
 3. Import your GitHub repo
@@ -148,13 +178,13 @@ pnpm dev
    - `VITE_SUPABASE_ANON_KEY` = your Supabase anon key
 5. Deploy — Vercel auto-detects Vite and builds correctly
 
-### Environment Variables
+## Environment Variables
 ```env
 VITE_SUPABASE_URL=https://xxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 ```
 
-## Edge Function: fetch-metadata
+# Edge Function: fetch-metadata
 
 **Location:** `supabase/functions/fetch-metadata/index.ts`
 
@@ -186,21 +216,21 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIs...
 - Returns JSON response with CORS headers
 - Handles errors gracefully (returns partial data if some fields fail)
 
-## Design System Notes
+# Design System Notes
 
-### Color Palette (Tailwind v4)
+## Color Palette (Tailwind v4)
 - Primary: Indigo (links, buttons, active states)
 - Neutral: Slate (text, backgrounds, borders)
 - Success: Emerald (toasts, confirmations)
 - Danger: Rose (delete actions, errors)
 - Dark mode: Slate-900 bg, Slate-100 text
 
-### Typography
+## Typography
 - Headings: font-semibold, tracking-tight
 - Body: font-normal, text-slate-600 (light) / text-slate-300 (dark)
 - Mono: for URLs and domains
 
-### Component Patterns
+## Component Patterns
 - Cards: rounded-xl, shadow-sm, hover:shadow-md transition
 - Buttons: rounded-lg, font-medium, focus:ring-2
 - Modals: backdrop blur, slide-in animation
