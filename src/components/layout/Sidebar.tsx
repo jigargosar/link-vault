@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useCollections } from '../../hooks/useCollections'
 import { useState } from 'react'
+import { LinkVaultIcon } from '../ui/LinkVaultIcon'
 
 const navItems = [
     { to: '/dashboard', label: 'Dashboard' },
@@ -25,7 +26,8 @@ export default function Sidebar() {
 
     return (
         <aside className="flex h-screen w-60 flex-col bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
-            <div className="p-6">
+            <div className="flex items-center gap-2.5 p-6">
+                <LinkVaultIcon size="sm" />
                 <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">LinkVault</h1>
             </div>
 
