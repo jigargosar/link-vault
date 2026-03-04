@@ -1,5 +1,9 @@
 CLAUDE.md — LinkVault Project Instructions
 
+# Priority
+
+Finishing the project is the top priority. Stay focused on building functionality — avoid tangential discussions.
+
 # Project Overview
 
 LinkVault is a smart bookmark manager web app. Users save URLs, metadata is auto-fetched, links are organized into collections with tags, and collections can be shared publicly.
