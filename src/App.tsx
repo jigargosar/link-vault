@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
+import AppLayout from './components/layout/AppLayout'
 
 const Auth = lazy(() => import('./pages/Auth'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -29,10 +30,12 @@ export default function App() {
             <Routes>
                 <Route path="/auth" element={<AuthRedirect><Auth /></AuthRedirect>} />
                 <Route path="/share/:slug" element={<PublicCollection />} />
-                <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/links" element={<ProtectedRoute><Links /></ProtectedRoute>} />
-                <Route path="/collection/:id" element={<ProtectedRoute><Collection /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/links" element={<Links />} />
+                    <Route path="/collection/:id" element={<Collection />} />
+                    <Route path="/settings" element={<Settings />} />
+                </Route>
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
         </Suspense>
