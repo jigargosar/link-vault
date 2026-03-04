@@ -3,6 +3,9 @@
 -- ============================================
 
 CREATE SCHEMA IF NOT EXISTS linkvault;
+GRANT USAGE ON SCHEMA linkvault TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA linkvault TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA linkvault GRANT ALL ON TABLES TO anon, authenticated, service_role;
 
 -- ============================================
 -- 1. TABLES
