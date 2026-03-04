@@ -50,11 +50,9 @@ export function useLinks() {
 
     async function addLink(link: NewLink) {
         if (!user) return
-        const { data, error } = await supabase
-            .from('links')
-            .insert({ ...link, user_id: user.id })
-            .select()
-            .single()
+        const { data, error } = await supabase.functions.invoke('fetch-metadata', {
+            body: { url: link.url, collection_id: link.collection_id },
+        })
         if (error) throw error
         setLinks((prev) => [(data as Link), ...prev])
         return data as Link

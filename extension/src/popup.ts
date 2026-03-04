@@ -108,12 +108,6 @@ saveForm.addEventListener('submit', async (e) => {
     saveSubmit.textContent = 'Saving...'
 
     const url = linkUrl.value.trim()
-    let domain = ''
-    try {
-        domain = new URL(url).hostname.replace('www.', '')
-    } catch {
-        // invalid URL, let Supabase validate
-    }
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -124,10 +118,14 @@ saveForm.addEventListener('submit', async (e) => {
         return
     }
 
+    const { data: metadata } = await supabase.functions.invoke('fetch-metadata', {
+        body: { url },
+    })
+
     const { error } = await supabase.from('links').insert({
         url,
-        title: linkTitle.value.trim() || url,
-        domain,
+        title: linkTitle.value.trim() || metadata?.title || url,
+        domain: metadata?.domain || '',
         collection_id: linkCollection.value || null,
         user_id: user.id,
     })
