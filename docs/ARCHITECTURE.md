@@ -244,6 +244,13 @@ pnpm dev          # watch mode
 
 Load `extension/dist/` in `chrome://extensions` (Developer mode).
 
+# Known Issues
+
+1. **Link save blocks on metadata fetch** — the edge function fetches the URL, extracts metadata, and inserts into DB in a single synchronous call. If the target site is slow or unreachable, the UI blocks and the save can fail entirely. Fix: optimistic insert with async metadata enrichment.
+2. **No metadata refresh for existing links** — links saved before full metadata extraction have partial data (e.g., missing og_image, description, favicon). No mechanism to re-fetch.
+3. **Shared auth between web app and extension** — separate sign-in required due to different origins.
+4. **Tag features need extension parity** — tag auto-suggest and editing must work in both web app and Chrome extension popup.
+
 # Design System Notes
 
 ## Color Palette (Tailwind v4)
