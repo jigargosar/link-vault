@@ -26,15 +26,37 @@ Deno.serve(async (req) => {
             )
         }
 
-        // Fetch page and extract title
+        // Fetch page and extract metadata
         const response = await fetch(url, {
             headers: { "User-Agent": "LinkVault Bot/1.0" },
             redirect: "follow",
         })
         const html = await response.text()
-        const domain = new URL(url).hostname.replace("www.", "")
+        const parsedUrl = new URL(url)
+        const domain = parsedUrl.hostname.replace("www.", "")
+
         const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/is)
         const title = titleMatch ? titleMatch[1].trim().substring(0, 200) : domain
+
+        const description =
+            extractMeta(html, /<meta[^>]*name=["']description["'][^>]*content=["'](.*?)["']/is) ||
+            extractMeta(html, /<meta[^>]*property=["']og:description["'][^>]*content=["'](.*?)["']/is) ||
+            null
+
+        const og_image =
+            extractMeta(html, /<meta[^>]*property=["']og:image["'][^>]*content=["'](.*?)["']/is) ||
+            null
+
+        const faviconMatch = html.match(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*href=["'](.*?)["']/is)
+        let favicon: string | null = null
+        if (faviconMatch) {
+            const href = faviconMatch[1]
+            if (href.startsWith("http")) favicon = href
+            else if (href.startsWith("//")) favicon = "https:" + href
+            else favicon = parsedUrl.origin + (href.startsWith("/") ? href : "/" + href)
+        } else {
+            favicon = parsedUrl.origin + "/favicon.ico"
+        }
 
         // Insert into DB
         const { data, error } = await supabase
@@ -42,6 +64,9 @@ Deno.serve(async (req) => {
             .insert({
                 url,
                 title,
+                description: description?.substring(0, 500) || null,
+                og_image,
+                favicon,
                 domain,
                 collection_id: collection_id || null,
                 user_id: user.id,
@@ -67,3 +92,8 @@ Deno.serve(async (req) => {
         )
     }
 })
+
+function extractMeta(html: string, regex: RegExp): string | null {
+    const match = html.match(regex)
+    return match ? match[1] : null
+}
