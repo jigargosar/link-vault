@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2"
+import { DOMParser } from "https://deno.land/x/deno_dom@v0.1.43/deno-dom-wasm.ts"
 
 Deno.serve(async (req) => {
     try {
@@ -26,34 +27,37 @@ Deno.serve(async (req) => {
             )
         }
 
-        // Fetch page and extract metadata
+        // Fetch page and parse DOM
         const response = await fetch(url, {
             headers: { "User-Agent": "LinkVault Bot/1.0" },
             redirect: "follow",
         })
         const html = await response.text()
+        const doc = new DOMParser().parseFromString(html, "text/html")
         const parsedUrl = new URL(url)
         const domain = parsedUrl.hostname.replace("www.", "")
 
-        const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/is)
-        const title = titleMatch ? titleMatch[1].trim().substring(0, 200) : domain
+        const title = doc?.querySelector("title")?.textContent?.trim().substring(0, 200) || domain
 
         const description =
-            extractMeta(html, /<meta[^>]*name=["']description["'][^>]*content=["'](.*?)["']/is) ||
-            extractMeta(html, /<meta[^>]*property=["']og:description["'][^>]*content=["'](.*?)["']/is) ||
+            doc?.querySelector('meta[name="description"]')?.getAttribute("content") ||
+            doc?.querySelector('meta[property="og:description"]')?.getAttribute("content") ||
             null
 
         const og_image =
-            extractMeta(html, /<meta[^>]*property=["']og:image["'][^>]*content=["'](.*?)["']/is) ||
+            doc?.querySelector('meta[property="og:image"]')?.getAttribute("content") ||
             null
 
-        const faviconMatch = html.match(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*href=["'](.*?)["']/is)
+        const faviconEl =
+            doc?.querySelector('link[rel="alternate icon"]') ||
+            doc?.querySelector('link[rel="shortcut icon"]') ||
+            doc?.querySelector('link[rel="icon"]')
         let favicon: string | null = null
-        if (faviconMatch) {
-            const href = faviconMatch[1]
-            if (href.startsWith("http")) favicon = href
-            else if (href.startsWith("//")) favicon = "https:" + href
-            else favicon = parsedUrl.origin + (href.startsWith("/") ? href : "/" + href)
+        const faviconHref = faviconEl?.getAttribute("href")
+        if (faviconHref) {
+            if (faviconHref.startsWith("http")) favicon = faviconHref
+            else if (faviconHref.startsWith("//")) favicon = "https:" + faviconHref
+            else favicon = parsedUrl.origin + (faviconHref.startsWith("/") ? faviconHref : "/" + faviconHref)
         } else {
             favicon = parsedUrl.origin + "/favicon.ico"
         }
@@ -92,8 +96,3 @@ Deno.serve(async (req) => {
         )
     }
 })
-
-function extractMeta(html: string, regex: RegExp): string | null {
-    const match = html.match(regex)
-    return match ? match[1] : null
-}

@@ -246,10 +246,13 @@ Load `extension/dist/` in `chrome://extensions` (Developer mode).
 
 # Known Issues
 
-1. **Link save blocks on metadata fetch** — the edge function fetches the URL, extracts metadata, and inserts into DB in a single synchronous call. If the target site is slow or unreachable, the UI blocks and the save can fail entirely. Fix: optimistic insert with async metadata enrichment.
-2. **No metadata refresh for existing links** — links saved before full metadata extraction have partial data (e.g., missing og_image, description, favicon). No mechanism to re-fetch.
+1. **Link save blocks on metadata fetch** — edge function fetches URL + inserts in one synchronous call. Slow sites block the UI, unreachable sites lose the save. Fix: optimistic insert with async metadata enrichment.
+2. **No metadata refresh for existing links** — links saved before full metadata extraction have partial data. No mechanism to re-fetch.
 3. **Shared auth between web app and extension** — separate sign-in required due to different origins.
-4. **Tag features need extension parity** — tag auto-suggest and editing must work in both web app and Chrome extension popup.
+4. **Tag features need extension parity** — tag auto-suggest and editing must work in both web app and extension.
+5. **Broken og_image URLs stored in DB** — some sites have og:image meta tags pointing to 404 URLs. Currently shows a placeholder background. Could validate server-side with HEAD request before storing.
+6. **Live image/favicon links** — storing URLs not images. If the source removes them later, they break. Would need a CDN proxy or local storage to fully fix.
+7. **Mixed card heights in grid** — cards with og_image are taller than those without. Standard CSS grid stretches shorter cards. Masonry layout would fix this.
 
 # Design System Notes
 

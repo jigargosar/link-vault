@@ -118,16 +118,8 @@ saveForm.addEventListener('submit', async (e) => {
         return
     }
 
-    const { data: metadata } = await supabase.functions.invoke('fetch-metadata', {
-        body: { url },
-    })
-
-    const { error } = await supabase.from('links').insert({
-        url,
-        title: linkTitle.value.trim() || metadata?.title || url,
-        domain: metadata?.domain || '',
-        collection_id: linkCollection.value || null,
-        user_id: user.id,
+    const { error } = await supabase.functions.invoke('fetch-metadata', {
+        body: { url, collection_id: linkCollection.value || null },
     })
 
     saveSubmit.disabled = false

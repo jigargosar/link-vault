@@ -10,12 +10,15 @@ export default function LinkCard({ link, onDelete, onToggleFavorite }: LinkCardP
     return (
         <div className="group rounded-xl bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition overflow-hidden">
             {link.og_image && (
-                <img
-                    src={link.og_image}
-                    alt=""
-                    loading="lazy"
-                    className="h-36 w-full object-cover"
-                />
+                <div className="h-36 w-full bg-slate-100 dark:bg-slate-700">
+                    <img
+                        src={link.og_image}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                    />
+                </div>
             )}
             <div className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
