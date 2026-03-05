@@ -23,29 +23,20 @@ export function LinkVaultIcon({ size = 'md', className }: Props) {
             className={className}
         >
             <defs>
-                <linearGradient id="lv-amber" x1="60" y1="120" x2="320" y2="380" gradientUnits="userSpaceOnUse">
+                <linearGradient id="lv-g" x1="160" y1="48" x2="352" y2="464" gradientUnits="userSpaceOnUse">
                     <stop stopColor="#fde68a" />
-                    <stop offset="1" stopColor="#f59e0b" />
+                    <stop offset="0.5" stopColor="#f59e0b" />
+                    <stop offset="1" stopColor="#d97706" />
                 </linearGradient>
-                <linearGradient id="lv-coral" x1="200" y1="140" x2="460" y2="400" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#fb923c" />
-                    <stop offset="1" stopColor="#dc2626" />
-                </linearGradient>
-                <clipPath id="lv-weave" clipPathUnits="userSpaceOnUse">
-                    <rect x="212" y="140" width="88" height="104" transform="rotate(-45 256 256)" />
-                </clipPath>
+                <mask id="lv-keyhole">
+                    <rect width="512" height="512" fill="white" />
+                    <circle cx="256" cy="220" r="56" fill="black" />
+                    <rect x="224" y="220" width="64" height="100" rx="8" fill="black" />
+                </mask>
             </defs>
 
-            <rect x="44" y="188" width="232" height="116" rx="58"
-                fill="none" stroke="url(#lv-amber)" strokeWidth="34"
-                transform="rotate(-45 256 256)" />
-            <rect x="236" y="208" width="232" height="116" rx="58"
-                fill="none" stroke="url(#lv-coral)" strokeWidth="34"
-                transform="rotate(-45 256 256)" />
-            <rect x="44" y="188" width="232" height="116" rx="58"
-                fill="none" stroke="url(#lv-amber)" strokeWidth="34"
-                transform="rotate(-45 256 256)"
-                clipPath="url(#lv-weave)" />
+            <path d="M 256 48 C 160 48 80 88 80 88 L 80 264 C 80 384 256 464 256 464 C 256 464 432 384 432 264 L 432 88 C 432 88 352 48 256 48 Z"
+                fill="url(#lv-g)" mask="url(#lv-keyhole)" />
         </svg>
     )
 }

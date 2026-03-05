@@ -1,43 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#08061a"/>
-      <stop offset="1" stop-color="#110e24"/>
-    </linearGradient>
-    <linearGradient id="amber" x1="60" y1="120" x2="320" y2="380" gradientUnits="userSpaceOnUse">
+    <linearGradient id="g" x1="160" y1="48" x2="352" y2="464" gradientUnits="userSpaceOnUse">
       <stop stop-color="#fde68a"/>
-      <stop offset="1" stop-color="#f59e0b"/>
+      <stop offset="0.5" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#d97706"/>
     </linearGradient>
-    <linearGradient id="coral" x1="200" y1="140" x2="460" y2="400" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#dc2626"/>
-    </linearGradient>
-    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="blur"/>
-      <feFlood flood-color="#f97316" flood-opacity="0.35"/>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/>
+      <feFlood flood-color="#f59e0b" flood-opacity="0.35"/>
       <feComposite in2="blur" operator="in" result="glow"/>
       <feMerge>
         <feMergeNode in="glow"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-    <clipPath id="weave" clipPathUnits="userSpaceOnUse">
-      <rect x="212" y="140" width="88" height="104" transform="rotate(-45 256 256)"/>
-    </clipPath>
+    <mask id="keyhole">
+      <rect width="512" height="512" fill="white"/>
+      <circle cx="256" cy="220" r="56" fill="black"/>
+      <rect x="224" y="220" width="64" height="100" rx="8" fill="black"/>
+    </mask>
   </defs>
 
-  <circle cx="256" cy="268" r="150" fill="#f97316" opacity="0.04"/>
-
   <g filter="url(#glow)">
-    <rect x="44" y="188" width="232" height="116" rx="58"
-          fill="none" stroke="url(#amber)" stroke-width="34"
-          transform="rotate(-45 256 256)"/>
-    <rect x="236" y="208" width="232" height="116" rx="58"
-          fill="none" stroke="url(#coral)" stroke-width="34"
-          transform="rotate(-45 256 256)"/>
-    <rect x="44" y="188" width="232" height="116" rx="58"
-          fill="none" stroke="url(#amber)" stroke-width="34"
-          transform="rotate(-45 256 256)"
-          clip-path="url(#weave)"/>
+    <path d="M 256 48 C 160 48 80 88 80 88 L 80 264 C 80 384 256 464 256 464 C 256 464 432 384 432 264 L 432 88 C 432 88 352 48 256 48 Z"
+          fill="url(#g)" mask="url(#keyhole)"/>
   </g>
 </svg>
