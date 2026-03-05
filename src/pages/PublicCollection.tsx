@@ -4,6 +4,41 @@ import { supabase } from '../lib/supabase'
 import type { Link } from '../hooks/useLinks'
 import type { Collection } from '../hooks/useCollections'
 
+function PublicLinkCard({ link }: { link: Link }) {
+    const [imgError, setImgError] = useState(false)
+
+    return (
+        <div className="rounded-xl bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+            {link.og_image && !imgError && (
+                <img
+                    src={link.og_image}
+                    alt=""
+                    loading="lazy"
+                    className="h-36 w-full object-cover"
+                    onError={() => setImgError(true)}
+                />
+            )}
+            <div className="p-4 space-y-2">
+                <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-semibold text-slate-900 dark:text-white hover:text-indigo-600 line-clamp-2 block"
+                >
+                    {link.title || link.url}
+                </a>
+                {link.description && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{link.description}</p>
+                )}
+                <div className="flex items-center gap-1.5">
+                    {link.favicon && <img src={link.favicon} alt="" className="h-3.5 w-3.5" />}
+                    <span className="text-xs font-mono text-slate-400">{link.domain}</span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export default function PublicCollection() {
     const { slug } = useParams<{ slug: string }>()
     const [collection, setCollection] = useState<Collection | null>(null)
@@ -74,28 +109,7 @@ export default function PublicCollection() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {links.map((link) => (
-                        <div key={link.id} className="rounded-xl bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-                            {link.og_image && (
-                                <img src={link.og_image} alt="" loading="lazy" className="h-36 w-full object-cover" />
-                            )}
-                            <div className="p-4 space-y-2">
-                                <a
-                                    href={link.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-sm font-semibold text-slate-900 dark:text-white hover:text-indigo-600 line-clamp-2 block"
-                                >
-                                    {link.title || link.url}
-                                </a>
-                                {link.description && (
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{link.description}</p>
-                                )}
-                                <div className="flex items-center gap-1.5">
-                                    {link.favicon && <img src={link.favicon} alt="" className="h-3.5 w-3.5" />}
-                                    <span className="text-xs font-mono text-slate-400">{link.domain}</span>
-                                </div>
-                            </div>
-                        </div>
+                        <PublicLinkCard key={link.id} link={link} />
                     ))}
                 </div>
             </div>

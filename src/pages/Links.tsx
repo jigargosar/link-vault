@@ -11,8 +11,7 @@ export default function Links() {
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
 
     async function handleSave(data: { url: string; title: string; description: string; collection_id: string | undefined }) {
-        const domain = new URL(data.url).hostname.replace('www.', '')
-        await addLink({ ...data, domain })
+        await addLink(data)
     }
 
     if (loading) {

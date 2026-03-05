@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Link } from '../../hooks/useLinks'
 
 type LinkCardProps = {
@@ -7,18 +8,18 @@ type LinkCardProps = {
 }
 
 export default function LinkCard({ link, onDelete, onToggleFavorite }: LinkCardProps) {
+    const [imgError, setImgError] = useState(false)
+
     return (
         <div className="group rounded-xl bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition overflow-hidden">
-            {link.og_image && (
-                <div className="h-36 w-full bg-slate-100 dark:bg-slate-700">
-                    <img
-                        src={link.og_image}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-                    />
-                </div>
+            {link.og_image && !imgError && (
+                <img
+                    src={link.og_image}
+                    alt=""
+                    loading="lazy"
+                    className="h-36 w-full object-cover"
+                    onError={() => setImgError(true)}
+                />
             )}
             <div className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">

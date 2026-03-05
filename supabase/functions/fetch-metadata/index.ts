@@ -32,6 +32,12 @@ Deno.serve(async (req) => {
             headers: { "User-Agent": "LinkVault Bot/1.0" },
             redirect: "follow",
         })
+        if (!response.ok) {
+            return new Response(
+                JSON.stringify({ error: `Failed to fetch URL (${response.status})` }),
+                { status: 400, headers: { "Content-Type": "application/json" } },
+            )
+        }
         const html = await response.text()
         const doc = new DOMParser().parseFromString(html, "text/html")
         const parsedUrl = new URL(url)
@@ -52,15 +58,10 @@ Deno.serve(async (req) => {
             doc?.querySelector('link[rel="alternate icon"]') ||
             doc?.querySelector('link[rel="shortcut icon"]') ||
             doc?.querySelector('link[rel="icon"]')
-        let favicon: string | null = null
         const faviconHref = faviconEl?.getAttribute("href")
-        if (faviconHref) {
-            if (faviconHref.startsWith("http")) favicon = faviconHref
-            else if (faviconHref.startsWith("//")) favicon = "https:" + faviconHref
-            else favicon = parsedUrl.origin + (faviconHref.startsWith("/") ? faviconHref : "/" + faviconHref)
-        } else {
-            favicon = parsedUrl.origin + "/favicon.ico"
-        }
+        const favicon = faviconHref
+            ? new URL(faviconHref, parsedUrl.origin).href
+            : parsedUrl.origin + "/favicon.ico"
 
         // Insert into DB
         const { data, error } = await supabase
